@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a0533" />
+  <title>نافع ستور - نظام الولاء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-glow"></div>
+    <div class="header-content">
+      <div class="logo">
+        <span class="logo-icon">🏪</span>
+        <div>
+          <div class="logo-name">نافع <span>ستور</span></div>
+          <div class="logo-sub">نظام الولاء والنقاط</div>
+        </div>
+      </div>
+      <button class="header-settings-btn" onclick="navigate('settings')">⚙️</button>
+    </div>
+  </header>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">
+      <span class="nav-icon">📊</span>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-btn" data-page="customers" onclick="navigate('customers')">
+      <span class="nav-icon">👥</span>
+      <span>العملاء</span>
+    </button>
+    <button class="nav-btn nav-center" data-page="purchase" onclick="navigate('purchase')">
+      <span class="nav-icon">🛒</span>
+      <span>فاتورة</span>
+    </button>
+    <button class="nav-btn" data-page="products" onclick="navigate('products')">
+      <span class="nav-icon">📦</span>
+      <span>منتجات</span>
+    </button>
+    <button class="nav-btn" data-page="reports" onclick="navigate('reports')">
+      <span class="nav-icon">📈</span>
+      <span>تقارير</span>
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h2 class="page-title">لوحة التحكم</h2>
+        <button class="refresh-btn" onclick="loadDashboard()">🔄</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--clr:#8B5CF6">
+          <div class="stat-icon">👥</div>
+          <div class="stat-val" id="stat-customers">-</div>
+          <div class="stat-lbl">إجمالي العملاء</div>
+        </div>
+        <div class="stat-card" style="--clr:#F59E0B">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val" id="stat-points">-</div>
+          <div class="stat-lbl">نقاط مكتسبة اليوم</div>
+        </div>
+        <div class="stat-card" style="--clr:#10B981">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="stat-sales">-</div>
+          <div class="stat-lbl">مبيعات اليوم (ج)</div>
+        </div>
+        <div class="stat-card" style="--clr:#EF4444">
+          <div class="stat-icon">🎁</div>
+          <div class="stat-val" id="stat-redeems">-</div>
+          <div class="stat-lbl">استبدالات اليوم</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔍 بحث سريع عن عميل</div>
+        <div class="search-wrap">
+          <input type="tel" id="quick-search" class="form-input" placeholder="اكتب رقم الموبايل..." />
+        </div>
+        <button class="btn btn-ghost" onclick="quickSearch()">بحث</button>
+        <div id="quick-result" class="quick-result"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 آخر العمليات</div>
+        <div id="recent-ops">
+          <div class="empty-state"><div class="empty-icon">📭</div><p>لا توجد عمليات بعد</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CUSTOMERS PAGE ===== -->
+    <section id="page-customers" class="page">
+      <div class="page-header">
+        <h2 class="page-title">العملاء</h2>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-customer')">+ إضافة</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="customers-search" class="form-input search-input" placeholder="ابحث بالاسم أو الموبايل..." oninput="filterCustomers()" />
+      </div>
+
+      <div id="customers-list">
+        <div class="empty-state"><div class="empty-icon">👥</div><p>لا يوجد عملاء بعد<br>اضغط + إضافة لبدء التسجيل</p></div>
+      </div>
+    </section>
+
+    <!-- ===== PURCHASE / INVOICE PAGE ===== -->
+    <section id="page-purchase" class="page">
+      <div class="page-header">
+        <h2 class="page-title">فاتورة جديدة</h2>
+      </div>
+
+      <!-- Step 1: Select Customer -->
+      <div class="card" id="step-customer">
+        <div class="card-title">👤 الخطوة 1: اختر العميل</div>
+        <div class="search-wrap">
+          <span class="search-icon">📱</span>
+          <input type="tel" id="inv-customer-phone" class="form-input search-input" placeholder="رقم موبايل العميل..." oninput="searchCustomerForInvoice()" />
+        </div>
+        <div id="inv-customer-result"></div>
+        <div class="divider">أو</div>
+        <button class="btn btn-ghost" onclick="setGuestCustomer()">👤 عميل زائر (بدون نقاط)</button>
+      </div>
+
+      <!-- Step 2: Add Products -->
+      <div class="card" id="step-products">
+        <div class="card-title">📦 الخطوة 2: المنتجات</div>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="product-search-inv" class="form-input search-input" placeholder="ابحث عن منتج..." oninput="searchProductForInvoice()" />
+        </div>
+        <div id="product-search-results"></div>
+
+        <div id="invoice-items" class="invoice-items">
+          <div class="empty-state" style="padding:20px"><div class="empty-icon">🛒</div><p>لم تضف منتجات بعد</p></div>
+        </div>
+      </div>
+
+      <!-- Step 3: Summary & Points -->
+      <div class="card" id="step-summary">
+        <div class="card-title">💰 الخطوة 3: الملخص والدفع</div>
+
+        <div class="summary-row">
+          <span>إجمالي الفاتورة</span>
+          <span id="inv-total" class="summary-val">0 ج</span>
+        </div>
+
+        <div id="redeem-section" class="redeem-section" style="display:none">
+          <div class="summary-row pts-row">
+            <span>نقاط العميل المتاحة</span>
+            <span id="inv-customer-pts" class="pts-badge">0 نقطة</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">نقاط للاستبدال (خصم)</label>
+            <input type="number" id="inv-redeem-pts" class="form-input" placeholder="0" min="0" oninput="calcDiscount()" />
+          </div>
+          <div class="summary-row" id="discount-row" style="display:none">
+            <span>الخصم</span>
+            <span id="inv-discount" class="summary-val discount">- 0 ج</span>
+          </div>
+        </div>
+
+        <div class="summary-row total-final">
+          <span>المبلغ النهائي</span>
+          <span id="inv-final" class="summary-val highlight">0 ج</span>
+        </div>
+
+        <div id="points-earn-preview" class="points-earn-preview"></div>
+
+        <div class="form-group" style="margin-top:14px">
+          <label class="form-label">ملاحظات الفاتورة</label>
+          <input type="text" id="inv-notes" class="form-input" placeholder="اختياري..." />
+        </div>
+
+        <button class="btn btn-primary" onclick="submitInvoice()" style="margin-top:8px">
+          ✅ تأكيد الفاتورة
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== PRODUCTS PAGE ===== -->
+    <section id="page-products" class="page">
+      <div class="page-header">
+        <h2 class="page-title">المنتجات</h2>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-product')">+ إضافة</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="products-search" class="form-input search-input" placeholder="ابحث عن منتج..." oninput="filterProducts()" />
+      </div>
+
+      <div id="products-list">
+        <div class="empty-state"><div class="empty-icon">📦</div><p>لا توجد منتجات بعد<br>اضغط + إضافة لبدء الإضافة</p></div>
+      </div>
+    </section>
+
+    <!-- ===== REPORTS PAGE ===== -->
+    <section id="page-reports" class="page">
+      <div class="page-header">
+        <h2 class="page-title">التقارير</h2>
+        <button class="refresh-btn" onclick="loadReports()">🔄</button>
+      </div>
+
+      <div class="date-filter card">
+        <div class="card-title">📅 فلتر التاريخ</div>
+        <div class="date-row">
+          <div class="form-group" style="flex:1">
+            <label class="form-label">من</label>
+            <input type="date" id="report-from" class="form-input" />
+          </div>
+          <div class="form-group" style="flex:1">
+            <label class="form-label">إلى</label>
+            <input type="date" id="report-to" class="form-input" />
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="loadReports()">عرض التقرير</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" style="--clr:#10B981">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val" id="rep-sales">-</div>
+          <div class="stat-lbl">إجمالي المبيعات</div>
+        </div>
+        <div class="stat-card" style="--clr:#8B5CF6">
+          <div class="stat-icon">🧾</div>
+          <div class="stat-val" id="rep-invoices">-</div>
+          <div class="stat-lbl">عدد الفواتير</div>
+        </div>
+        <div class="stat-card" style="--clr:#F59E0B">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val" id="rep-points">-</div>
+          <div class="stat-lbl">نقاط منحت</div>
+        </div>
+        <div class="stat-card" style="--clr:#EF4444">
+          <div class="stat-icon">🎁</div>
+          <div class="stat-val" id="rep-discounts">-</div>
+          <div class="stat-lbl">خصومات (ج)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧾 الفواتير</div>
+        <div id="report-invoices-list">
+          <div class="empty-state"><div class="empty-icon">🧾</div><p>اختر فترة وابحث</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS PAGE ===== -->
+    <section id="page-settings" class="page">
+      <div class="page-header">
+        <h2 class="page-title">الإعدادات</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⭐ نظام النقاط</div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">نسبة النقاط</div>
+            <div class="setting-desc">كل 100 جنيه = كام نقطة</div>
+          </div>
+          <div class="setting-input-wrap">
+            <input type="number" id="set-rate" class="setting-input" min="1" max="100" />
+            <span class="setting-unit">%</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">قيمة النقطة</div>
+            <div class="setting-desc">كل نقطة = كام جنيه خصم</div>
+          </div>
+          <div class="setting-input-wrap">
+            <input type="number" id="set-value" class="setting-input" min="0.1" step="0.1" />
+            <span class="setting-unit">ج</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">أقل حد للاستبدال</div>
+            <div class="setting-desc">أقل عدد نقاط ممكن تتبدل</div>
+          </div>
+          <div class="setting-input-wrap">
+            <input type="number" id="set-min" class="setting-input" min="1" />
+            <span class="setting-unit">نقطة</span>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top:16px">💾 حفظ الإعدادات</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔧 النظام</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">رابط الـ API</div>
+            <div class="setting-desc">رابط Google Apps Script</div>
+          </div>
+        </div>
+        <input type="url" id="set-api-url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+        <button class="btn btn-ghost" onclick="saveApiUrl()" style="margin-top:10px">💾 حفظ الرابط</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ℹ️ معلومات</div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-name">نافع ستور</div><div class="setting-desc">نظام الولاء والنقاط v1.0</div></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info"><div class="setting-name">المحل</div><div class="setting-desc">إكسسوارات الموبايل - المرادي</div></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- Modal: Add Customer -->
+  <div id="modal-add-customer" class="modal-overlay" onclick="closeModalOutside(event, 'modal-add-customer')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title">👤 إضافة عميل جديد</div>
+
+      <div class="form-group">
+        <label class="form-label">الاسم <span class="req">*</span></label>
+        <input type="text" id="new-name" class="form-input" placeholder="اسم العميل" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">رقم الموبايل <span class="req">*</span></label>
+        <input type="tel" id="new-phone" class="form-input" placeholder="01xxxxxxxxx" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظات</label>
+        <input type="text" id="new-notes" class="form-input" placeholder="اختياري..." />
+      </div>
+
+      <button class="btn btn-primary" onclick="addCustomer()">✅ إضافة العميل</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-customer')" style="margin-top:8px">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Modal: Customer Profile -->
+  <div id="modal-customer-profile" class="modal-overlay" onclick="closeModalOutside(event, 'modal-customer-profile')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="profile-name">بيانات العميل</div>
+
+      <div class="points-display">
+        <div class="points-num" id="profile-points">0</div>
+        <div class="points-label">نقطة متاحة</div>
+        <div class="points-value" id="profile-points-val">تساوي 0 جنيه خصم</div>
+      </div>
+
+      <div class="profile-info-grid">
+        <div class="profile-info-item"><span class="pi-label">📱 الموبايل</span><span id="profile-phone">-</span></div>
+        <div class="profile-info-item"><span class="pi-label">💰 إجمالي المشتريات</span><span id="profile-total">-</span></div>
+        <div class="profile-info-item"><span class="pi-label">📅 تاريخ التسجيل</span><span id="profile-date">-</span></div>
+        <div class="profile-info-item"><span class="pi-label">📝 ملاحظات</span><span id="profile-notes">-</span></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-title">📋 سجل العمليات</div>
+        <div id="profile-history">
+          <div class="empty-state"><div class="empty-icon">📭</div><p>لا توجد عمليات</p></div>
+        </div>
+      </div>
+
+      <button class="btn btn-danger" onclick="deleteCustomer()" style="margin-top:8px">🗑️ حذف العميل</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-customer-profile')" style="margin-top:8px">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- Modal: Add Product -->
+  <div id="modal-add-product" class="modal-overlay" onclick="closeModalOutside(event, 'modal-add-product')">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title">📦 إضافة منتج</div>
+
+      <div class="form-group">
+        <label class="form-label">اسم المنتج <span class="req">*</span></label>
+        <input type="text" id="prod-name" class="form-input" placeholder="مثال: كفر آيفون 15" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">الفئة</label>
+        <select id="prod-category" class="form-input">
+          <option value="كفرات">كفرات</option>
+          <option value="شواحن">شواحن</option>
+          <option value="سماعات">سماعات</option>
+          <option value="حامل موبايل">حامل موبايل</option>
+          <option value="بطاريات">بطاريات</option>
+          <option value="واير">واير</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">سعر البيع <span class="req">*</span></label>
+        <input type="number" id="prod-price" class="form-input" placeholder="0" min="0" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">الكمية في المخزن</label>
+        <input type="number" id="prod-stock" class="form-input" placeholder="0" min="0" />
+      </div>
+
+      <button class="btn btn-primary" onclick="addProduct()">✅ إضافة المنتج</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-product')" style="margin-top:8px">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
